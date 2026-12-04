@@ -1,72 +1,127 @@
-# Ponte Saúde — Sistema de Agendamento e Continuidade Hospitalar
+# Ponte Saúde
 
-Aplicação front-end em **React + Vite** desenvolvida com foco operacional e técnico em **Cibersegurança, Resposta a Incidentes (Simulação Kaonashi)** e **Continuidade de Negócios Hospitalar** (alinhada a NIST SP 800-61 e ISO 22301).
+Aplicação front-end para simulação de continuidade hospitalar durante um incidente de ransomware. O projeto reúne uma agenda de exames, uma fila manual de contingência e um exercício de mesa baseado no cenário fictício **Kaonashi**.
 
-> **Aviso de Privacidade:** Todos os pacientes, prontuários, unidades, profissionais e indicadores técnicos presentes neste projeto são **100% fictícios e anonimizados**.
+Desenvolvido com React, Vite e JavaScript. Os dados são fictícios e a aplicação deve ser usada apenas como ambiente de demonstração e treinamento.
 
-## Funcionalidades Implementadas
+## Funcionalidades
 
-- **Identidade Visual & Tema Haku (`src/tema-haku.css`)**:
-  - Paleta oficial Haku + tokens críticos do incidente **Kaonashi**.
-  - Alternância nativa entre **Modo Claro** e **Modo Escuro** (`[data-theme="light"]` / `[data-theme="dark"]`) com persistência em `localStorage`.
-  - Layout 100% responsivo para desktop, tablet e mobile, com tabelas roláveis horizontalmente e navegação adaptável.
-- **Simulação Progressiva de Incidente (Rodadas 0 a 5)**:
-  - **Normal**: Agendamento primário totalmente funcional.
-  - **Rodada 1 (Detecção & Triagem)**: Restrição de cancelamentos para preservação de evidências; ativação preventiva da contingência.
-  - **Rodada 2 (Contenção & Modo Sobrevivência)**: Sistema Primário **genuinamente bloqueado** (`423 Locked`) para impedir propagação; Fila de Contingência ativa para garantir atendimento clínico.
-  - **Rodada 3 (Erradicação & Validação de Backups)**: Portão de segurança impede avançar para Recuperação enquanto houver IOCs ativos ou ausência de snapshot pré-T0 validado (SHA-256 + varredura limpa + sandbox).
-  - **Rodada 4 (Recuperação Segura & Conciliação)**: Reabertura segura do primário e conciliação **idempotente sem duplicação** da Fila de Contingência.
-  - **Rodada 5 (Pós-Incidente & Prevenção)**: Checklist de endurecimento (*hardening*) e exportação completa da Ata.
-- **Fila de Contingência & Conciliação sem Duplicidade**:
-  - Geração de protocolo sequencial (`CONT-2026-XXXX`), chave de idempotência canônica e hash **SHA-256** via Web Crypto API (`src/utils/crypto.js`).
-  - Bloqueio automático contra registros duplicados na criação e durante a conciliação.
-- **Linha do Tempo & Ata do Comitê de Crise**:
-  - Registro automático de todas as ações, transições, contenções, validações de backup e decisões manuais.
-  - Exportação da Ata em **Markdown (`.md`)**, **JSON completo** e **Impressão / PDF**.
+- Agenda de exames com busca, filtros por data, unidade e prioridade, ordenação e atualização de status.
+- Registro de novos agendamentos na operação normal.
+- Fila de contingência com protocolos sequenciais no formato `CONT-XXXX`.
+- Bloqueio da agenda principal durante o incidente.
+- Conciliação da fila manual com a agenda recuperada.
+- Detecção de duplicidades por paciente/ID, exame, unidade, data e horário.
+- Exercício progressivo com quatro rodadas mais o estado inicial de preparação.
+- Portões de segurança para contenção de IOC e validação de backup.
+- Registro de decisões por rodada com responsável, justificativa, comunicação e pendências.
+- Ata do exercício com resumo copiável, exportação CSV e impressão em PDF.
+- Temas claro e escuro com persistência no navegador.
+- Persistência local em `localStorage`.
+- QR Code configurável para compartilhar o endereço da aplicação.
 
-## Como Executar Localmente
+## Cenário de exercício
+
+A simulação começa no estado inicial de preparação e avança pelas seguintes etapas:
+
+| Estado | Rodada | Situação simulada |
+| --- | --- | --- |
+| Preparação | 0 | Operação estável e revisão dos procedimentos de continuidade |
+| Detecção | 1 | Ativação da contingência após o incidente Kaonashi |
+| Aumento do impacto | 2 | Agenda restrita e registro manual de atendimentos |
+| Suspeita sobre o backup | 3 | Validação obrigatória da integridade antes da retomada |
+| Retomada | 4 | Conciliação segura e retorno controlado da agenda |
+
+Na Rodada 2, o exercício exige a contenção de pelo menos um IOC simulado. Na Rodada 3, é necessário validar o backup. Somente com essas condições é possível avançar para a Rodada 4 e conciliar os registros.
+
+## Tecnologias
+
+- React 18
+- Vite 6
+- JavaScript (ES Modules)
+- CSS responsivo
+- Lucide React
+- Web Storage API
+- Fetch API
+
+## Pré-requisitos
+
+- Node.js 18 ou superior
+- npm
+
+## Como executar
 
 ```bash
 npm install
 npm run dev
 ```
 
-Para gerar o build de produção:
+A aplicação estará disponível no endereço exibido pelo Vite, normalmente `http://localhost:5173`.
+
+### Build de produção
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Integração com o Back-end (API REST)
+O build final é gerado em `dist/`.
 
-O front-end é desacoplado e consome o serviço centralizado em `src/services/api.js` utilizando `import.meta.env.VITE_API_URL`.
+## Configuração
 
-1. Copie `.env.example` para `.env` e defina `VITE_API_URL` (ex.: `https://api.exemplo.com/api`).
-2. Se `VITE_API_URL` estiver vazia, a aplicação opera em modo de demonstração local com persistência em `localStorage` via `src/services/localStore.js`.
-3. Com `VITE_API_URL` configurada, erros de rede e de servidor são exibidos e não são gravados silenciosamente no armazenamento local. O modo local não deve ser usado para dados reais.
+Copie o arquivo de exemplo:
 
-> **Segurança:** autenticação, autorização por papel, proteção CSRF (quando aplicável), auditoria confiável e validação das regras de incidente devem ser implementadas e aplicadas pelo back-end. O estado no navegador é editável e não deve ser considerado autoridade.
+```bash
+copy .env.example .env
+```
 
-## Navegação direta
+No PowerShell:
 
-As telas também podem ser abertas diretamente por `/agenda`, `/contingencia`, `/seguranca`, `/comunicacao` e `/exercicio/ata`. O arquivo `vercel.json` aplica o rewrite necessário para as rotas da SPA.
+```powershell
+Copy-Item .env.example .env
+```
 
-### Contrato de Endpoints Esperados pela API REST
+Variáveis disponíveis:
 
-| Método | Rota | Descrição |
-| --- | --- | --- |
-| `GET` | `/estado` | Retorna o snapshot completo (`rodadaAtual`, `agendamentos`, `contingencia`, `iocs`, `evidencias`, `backups`, `comunicacoes`, `prevencao`, `decisoes`, `timeline`) |
-| `POST` | `/simulacao/iniciar` | Inicia o incidente Kaonashi (Rodada 1) |
-| `POST` | `/simulacao/avancar` | Avança rodada validando portões de contenção/backup (aceita `forceOverride` e `justificativaOverride`) |
-| `POST` | `/simulacao/reiniciar` | Restaura estado inicial fictício |
-| `POST` | `/agendamentos` | Cria novo agendamento primário (retorna `423` se bloqueado na contenção ou `409` se duplicado) |
-| `PATCH` | `/agendamentos/:id` | Atualiza status do agendamento |
-| `POST` | `/contingencia` | Registra marcação na Fila de Contingência com chave idempotente e hash SHA-256 |
-| `POST` | `/contingencia/conciliar` | Concilia registros pendentes sem duplicação (retorna `{ state, summary }`) |
-| `POST` | `/seguranca/iocs/:id/conter` | Marca IOC como contido/erradicado |
-| `POST` | `/seguranca/evidencias` | Preserva evidência forense com cadeia de custódia e SHA-256 |
-| `POST` | `/seguranca/backups/:id/validar` | Atualiza flags de integridade (`hashVerificado`, `varreduraLimpa`, `testeSandboxOk`) |
-| `PATCH` | `/comunicacoes/:id` | Atualiza status e texto de comunicado oficial |
-| `PATCH` | `/prevencao/:id` | Alterna conclusão de controle de prevenção de recorrência |
-| `POST` | `/decisoes` | Registra nova deliberação formal na Ata |
+| Variável | Uso |
+| --- | --- |
+| `VITE_API_URL` | URL base da API para sincronização remota do estado |
+| `VITE_QR_CODE_URL` | URL apresentada no QR Code; se vazia, usa o endereço atual |
+
+Sem `VITE_API_URL`, o exercício é armazenado integralmente no navegador. Os dados não são enviados para um servidor.
+
+Com `VITE_API_URL` configurada, a aplicação envia o estado completo por `PUT` para:
+
+```text
+<VITE_API_URL>/simulation/state
+```
+
+O corpo da requisição contém o snapshot do exercício, incluindo rodada, agenda, fila de contingência, contenção de IOC, validação de backup, decisões e plano de ação.
+
+## Estrutura do projeto
+
+```text
+src/
+  components/       Telas, modais, navegação e componentes visuais
+  context/          Estado global da aplicação e serviços ativos
+  data/             Dados iniciais e definições das rodadas
+  services/         Persistência local e sincronização remota
+  utils/            Conciliação, portões do exercício e geração da ata
+  App.jsx           Fluxo principal da aplicação
+  index.css         Estilos principais
+  tema-haku.css     Paleta e tema claro/escuro
+```
+
+## Armazenamento
+
+Os dados locais usam a chave `ponte-saude-simulacao-v2`.
+
+O tema usa a chave `ponte-saude-theme`.
+
+Os dados podem ser restaurados pelo botão de redefinição da aplicação ou pela tela da ata.
+
+## Privacidade e uso
+
+Pacientes, profissionais, unidades, registros e indicadores são fictícios. Não utilize informações reais de prontuários, dados pessoais ou documentos clínicos nesta demonstração.
+
+As validações da interface servem ao exercício. Regras reais de segurança, autenticação, autorização e auditoria devem ser implementadas e aplicadas no servidor em uma implantação institucional.
