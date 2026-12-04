@@ -45,7 +45,6 @@ h1, h2, h3, h4, strong, b { letter-spacing: -0.02em; }
 .qr-url-field { display: flex; width: 100%; flex-direction: column; gap: 5px; text-align: left; }
 .qr-url-field span { color: var(--muted); font-size: 9px; font-weight: 600; }
 .qr-url-field input { width: 100%; min-width: 0; height: 35px; padding: 0 9px; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); font-size: 10px; }
-.qr-local-warning { padding: 6px; color: var(--amber) !important; border-radius: 6px; background: var(--amber-soft); line-height: 1.5; }
 .qr-error { margin: 0; padding: 10px; color: var(--coral); border: 1px solid var(--line); border-radius: 7px; background: var(--coral-soft); font-size: 10px; }
 .main-area { width: calc(100% - 252px); min-height: 100vh; margin-left: 252px; }
 .topbar { position: sticky; top: 0; z-index: 10; display: flex; min-height: 69px; align-items: center; justify-content: space-between; gap: 20px; padding: 11px 33px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 96%, transparent); backdrop-filter: blur(12px); }

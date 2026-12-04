@@ -8,9 +8,9 @@ export function escapeCsv(value) {
 }
 
 export function createQrMatrix(text) {
-  const size = 29;
+  const size = 37;
   const bytes = Array.from(new TextEncoder().encode(text));
-  if (bytes.length > 53) throw new Error("O endereço é longo demais para este QR Code.");
+  if (bytes.length > 100) throw new Error("O endereço é longo demais para este QR Code.");
   const data = [0x40 | (bytes.length >> 4), ((bytes.length & 15) << 4) | ((bytes[0] || 0) >> 4)];
   let buffer = (bytes[0] || 0) & 15;
   for (let i = 1; i < bytes.length; i += 1) {
@@ -19,11 +19,11 @@ export function createQrMatrix(text) {
   }
   data.push(buffer << 4);
   let pad = 0xec;
-  while (data.length < 55) {
+  while (data.length < 108) {
     data.push(pad);
     pad = pad === 0xec ? 0x11 : 0xec;
   }
-  const codewords = [...data, ...reedSolomon(data, 15)];
+  const codewords = [...data, ...reedSolomon(data, 26)];
   const matrix = Array.from({ length: size }, () => Array(size).fill(null));
   const finder = (x, y) => {
     for (let dy = -1; dy <= 7; dy += 1) for (let dx = -1; dx <= 7; dx += 1) {
@@ -38,8 +38,10 @@ export function createQrMatrix(text) {
     matrix[6][i] = i % 2 === 0;
     matrix[i][6] = i % 2 === 0;
   }
-  for (let dy = -2; dy <= 2; dy += 1) for (let dx = -2; dx <= 2; dx += 1) {
-    matrix[22 + dy][22 + dx] = Math.max(Math.abs(dx), Math.abs(dy)) !== 1;
+  for (const [centerX, centerY] of [[30, 6], [6, 30], [30, 30]]) {
+    for (let dy = -2; dy <= 2; dy += 1) for (let dx = -2; dx <= 2; dx += 1) {
+      matrix[centerY + dy][centerX + dx] = Math.max(Math.abs(dx), Math.abs(dy)) !== 1;
+    }
   }
   const firstFormat = [];
   for (let i = 0; i <= 5; i += 1) firstFormat.push([8, i]);

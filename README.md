@@ -4,6 +4,8 @@ Aplicação front-end para simulação de continuidade hospitalar durante um inc
 
 Desenvolvido com React, Vite e JavaScript. Os dados são fictícios e a aplicação deve ser usada apenas como ambiente de demonstração e treinamento.
 
+**Acesse a aplicação:** [Ponte Saúde](https://ponte-saude-61becvtpj-elianelunguinhos-projects.vercel.app/)
+
 ## Funcionalidades
 
 - Agenda de exames com busca, filtros por data, unidade e prioridade, ordenação e atualização de status.
@@ -86,7 +88,7 @@ Variáveis disponíveis:
 | Variável | Uso |
 | --- | --- |
 | `VITE_API_URL` | URL base da API para sincronização remota do estado |
-| `VITE_QR_CODE_URL` | URL apresentada no QR Code; se vazia, usa o endereço atual |
+| `VITE_QR_CODE_URL` | URL apresentada no QR Code; por padrão, usa o endereço de produção |
 
 Sem `VITE_API_URL`, o exercício é armazenado integralmente no navegador. Os dados não são enviados para um servidor.
 

@@ -34,7 +34,7 @@ function Application() {
   const { state, update, setState } = useApp();
   const [page, setPage] = useState("agenda");
   const [modal, setModal] = useState("");
-  const [qrUrl, setQrUrl] = useState(() => import.meta.env.VITE_QR_CODE_URL?.trim() || window.location.href);
+  const [qrUrl, setQrUrl] = useState(() => import.meta.env.VITE_QR_CODE_URL?.trim() || "https://ponte-saude-61becvtpj-elianelunguinhos-projects.vercel.app/");
   const [toast, setToast] = useState("");
   const [appointmentForm, setAppointmentForm] = useState(blankAppointment);
   const [contingencyForm, setContingencyForm] = useState(blankContingency);
